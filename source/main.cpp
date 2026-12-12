@@ -827,9 +827,13 @@ public:
         SDL_RenderCopy(m_renderer, m_outlineTex, nullptr, &dst);
     }
 
+    void clear() {
+        if (m_filledTex) { SDL_DestroyTexture(m_filledTex); m_filledTex = nullptr; }
+        if (m_outlineTex) { SDL_DestroyTexture(m_outlineTex); m_outlineTex = nullptr; }
+    }
+
     ~CircleCache() {
-        if (m_filledTex) SDL_DestroyTexture(m_filledTex);
-        if (m_outlineTex) SDL_DestroyTexture(m_outlineTex);
+        clear();
     }
 
 private:
@@ -988,10 +992,14 @@ public:
     bool hasCustomCircle() const { return m_customCircle; }
     bool hasCustomBox() const { return m_customBox; }
 
+    void clear() {
+        if (m_circleGlow) { SDL_DestroyTexture(m_circleGlow); m_circleGlow = nullptr; }
+        if (m_stickGlow)  { SDL_DestroyTexture(m_stickGlow);  m_stickGlow = nullptr; }
+        if (m_boxGlow)    { SDL_DestroyTexture(m_boxGlow);    m_boxGlow = nullptr; }
+    }
+
     ~GlowCache() {
-        if (m_circleGlow) SDL_DestroyTexture(m_circleGlow);
-        if (m_stickGlow)  SDL_DestroyTexture(m_stickGlow);
-        if (m_boxGlow)    SDL_DestroyTexture(m_boxGlow);
+        clear();
     }
 
 private:
@@ -2689,7 +2697,7 @@ int main(int argc, char* argv[]) {
             if (hasGyroLeft[splitLeftSlot])   hidGetSixAxisSensorStates(gyroLeft[splitLeftSlot][0], &sixAxisDualL, 1);
             if (hasGyroRight[splitRightSlot]) hidGetSixAxisSensorStates(gyroRight[splitRightSlot][0], &sixAxisDualR, 1);
             activeSampleNum = std::max(sixAxisDualL.sampling_number, sixAxisDualR.sampling_number);
-        } else if (isHandheld && hasGyroHandheld && hasHandheld) {
+        } else if (isHandheld && hasGyroHandheld) {
             hidGetSixAxisSensorStates(gyroHandheld[0], &sixAxisSingle, 1);
             activeSampleNum = sixAxisSingle.sampling_number;
         } else if (isFullKey && activeFullSlot >= 0 && hasGyroFull[activeFullSlot]) {
@@ -2836,7 +2844,7 @@ int main(int argc, char* argv[]) {
 
             std::snprintf(strGyroSingle, sizeof(strGyroSingle), "G: %+.1f  %+.1f  %+.1f",
                           sixAxisSingle.angular_velocity.x, sixAxisSingle.angular_velocity.y, sixAxisSingle.angular_velocity.z);
-            std::snprintf(strAccelSingle, sizeof(strAccelSingle), "A: %+.1f  +%.1f  %+.1f",
+            std::snprintf(strAccelSingle, sizeof(strAccelSingle), "A: %+.1f  %+.1f  %+.1f",
                           sixAxisSingle.acceleration.x, sixAxisSingle.acceleration.y, sixAxisSingle.acceleration.z);
 
             std::snprintf(strGyroDualL, sizeof(strGyroDualL), "G:%+.1f,%+.1f,%+.1f",
@@ -3408,6 +3416,8 @@ int main(int argc, char* argv[]) {
     }
 
     textRenderer.clear();
+    circleCache.clear();
+    glowCache.clear();
 
     SDL_Texture* textures[] = {
         customBg, shellLeftTex, shellRightTex, glyphsLeftTex, glyphsRightTex,
