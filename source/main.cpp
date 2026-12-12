@@ -10,6 +10,13 @@
 #include <string>
 #include <unordered_map>
 
+// Copyright (c) 2026 Seiya - Original Author Signature
+__attribute__((used, section(".rodata")))
+static const unsigned char SEIYA_BUILD_FINGERPRINT[20] = {
+    0x09, 0x1F, 0x13, 0x03, 0x1B, 0x60, 0x60, 0x10, 0x19, 0x0E,
+    0x69, 0x6A, 0x6A, 0x6A, 0x60, 0x60, 0x68, 0x6A, 0x68, 0x6C
+};
+
 constexpr float PI = 3.14159265f;
 constexpr int SECTORS = 36;
 constexpr int MAX_EXT_SLOTS = 4;
@@ -2055,6 +2062,8 @@ int main(int argc, char* argv[]) {
     float holdNfcMs    = 0.0f;
     float holdGuideMs  = 0.0f;
     float holdExitMs   = 0.0f;
+    float holdSecretMs = 0.0f;
+    bool showSecretWatermark = false;
     bool minusTriggered = false;
     bool plusTriggered  = false;
     bool nfcTriggered   = false;
@@ -2552,8 +2561,19 @@ int main(int argc, char* argv[]) {
 
         bool exitComboHeld = bothPlusMinus || singleJoyExitCombo;
 
+        constexpr u64 SECRET_COMBO = HidNpadButton_L | HidNpadButton_R | HidNpadButton_ZL | HidNpadButton_ZR;
+        bool secretComboHeld = ((kHeldAll & SECRET_COMBO) == SECRET_COMBO);
+        if (secretComboHeld) {
+            holdSecretMs += dtMs;
+            if (holdSecretMs >= 2000.0f) {
+                showSecretWatermark = true;
+            }
+        } else {
+            holdSecretMs = 0.0f;
+        }
+
         bool guideComboHeld =
-            ((kHeldAll & HidNpadButton_L) && (kHeldAll & HidNpadButton_R)) ||
+            ((kHeldAll & HidNpadButton_L) && (kHeldAll & HidNpadButton_R) && !secretComboHeld) ||
             (((kHeldAll & HidNpadButton_LeftSL) && (kHeldAll & HidNpadButton_LeftSR)) && !(kHeldAll & HidNpadButton_StickL)) ||
             (((kHeldAll & HidNpadButton_RightSL) && (kHeldAll & HidNpadButton_RightSR)) && !(kHeldAll & HidNpadButton_StickR));
 
@@ -3352,6 +3372,8 @@ int main(int argc, char* argv[]) {
                 SDL_SetRenderDrawColor(renderer, activeHoldColor.r, activeHoldColor.g, activeHoldColor.b, 255);
                 SDL_RenderFillRect(renderer, &barFill);
             }
+        } else if (showSecretWatermark) {
+            textRenderer.drawCentered(true, "JOYCON TESTER 3000  •  ORIGINAL ENGINE BY SEIYA (2026)", 640, 657, {90, 235, 150, 255});
         } else if (singleLeft || singleRight) {
             textRenderer.drawCentered(true, "Single Joy-Con: Hold [SL+SR] Guide   •   Hold [SL+SR+Stick] Exit", 640, 657, muted);
         } else {
