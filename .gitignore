@@ -1,0 +1,7 @@
+build/
+release/
+*.elf
+*.nacp
+*.nro
+*.zip
+.DS_Store
