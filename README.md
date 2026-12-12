@@ -3,6 +3,7 @@
 A comprehensive, hardware-accelerated Nintendo Switch homebrew diagnostic utility for testing Joy-Con controllers, Pro Controllers, analog sticks, HD Rumble, 6-axis motion sensors, NFC/Amiibo readers, and touchscreen digitizers.
 
 ![JOYCON TESTER 3000 Preview](screenshots/preview.png)
+![JOYCON TESTER 3000 Preview](screenshots/preview1.png)
 
 ## Features
 
